@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex,nofollow">
 <title>台本ページ</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&family=Noto+Serif+JP:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&family=Noto+Serif+JP:wght@600;700&display=swap">
 <script src="config.js"></script>
 <style>
 /* 左に1ヶ月の一覧、右にその日の台本。上に月の切り替えと進み具合。 */
@@ -129,38 +129,6 @@ textarea{width:100%;border:1px solid var(--line);border-radius:6px;background:va
 .toast.show{opacity:1;transform:none}
 .toast.err{background:var(--warn);color:#fff}
 
-/* 表紙イメージ */
-.tcard{display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:24px;align-items:start}
-.cover{display:flex;flex-direction:column;gap:10px;position:sticky;top:16px}
-.cvbox{position:relative;width:100%;aspect-ratio:9/16;border-radius:8px;overflow:hidden;border:1px solid var(--line);background:#f3f2ef}
-.cvbox canvas{display:block;width:100%;height:100%}
-.safe{position:absolute;left:0;right:0;top:12.5%;bottom:12.5%;border-top:2px dashed rgba(194,124,94,.9);border-bottom:2px dashed rgba(194,124,94,.9);pointer-events:none}
-.cvsrc{font-size:12px;color:var(--sub);margin:0}
-.cvsrc b{color:var(--acc)}
-#cv-text{min-height:0;font-size:15px;line-height:1.6;padding:8px 10px}
-.cvl{font-size:12px;font-weight:700;color:var(--sub);display:flex;flex-direction:column;gap:2px}
-.cvl input[type=range]{width:100%;accent-color:var(--teal)}
-.phs{display:flex;gap:6px;flex-wrap:wrap}
-.ph{width:44px;height:58px;border-radius:5px;border:2px solid var(--line);padding:0;overflow:hidden;background:var(--sand);font-size:10px;color:var(--sub);line-height:1.2;position:relative}
-.ph img{width:100%;height:100%;object-fit:cover;display:block}
-.ph.on{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc)}
-.phadd{display:inline-flex;align-items:center;justify-content:center;width:44px;height:58px;border:2px dashed var(--line);border-radius:5px;font-size:20px;color:var(--teal);cursor:pointer;position:relative}
-.phadd.busy{opacity:.5;pointer-events:none}
-.phadd input{position:absolute;opacity:0;width:1px;height:1px}
-.phadd:focus-within{outline:2px solid var(--teal2);outline-offset:2px}
-.cvchk{font-size:12px;color:var(--sub);display:flex;align-items:center;gap:6px}
-.cvbtn{display:flex;gap:8px;flex-wrap:wrap}
-.cvbtn button{flex:1;min-width:max-content;border-radius:6px;padding:8px 10px;font-size:13px;font-weight:700;border:1px solid var(--teal)}
-.cvbtn .pri{background:var(--teal);color:var(--onteal)}
-.cvbtn .sec{background:none;color:var(--teal)}
-.cvbtn button:disabled{opacity:.5;cursor:default}
-.cvst{font-size:12px;color:var(--sub);margin:0}
-.cvst a{color:var(--teal);font-weight:700}
-.cvst.dirty{color:var(--acc);font-weight:700}
-.tirow input{cursor:text}
-.tirow.cvon input{box-shadow:inset 3px 0 0 var(--acc)}
-
-@media (max-width:1100px){ .tcard{grid-template-columns:minmax(0,1fr)} .cover{position:static;max-width:320px;width:100%;margin:0 auto} }
 @media (max-width:860px){
   main{grid-template-columns:minmax(0,1fr);padding-block:16px 40px}
   .list{position:static}
@@ -226,7 +194,6 @@ const CHECK = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3.2 3
 let pass = "", me = "";
 try{ pass = localStorage.getItem("sp-pass") || ""; me = localStorage.getItem("sp-name") || ""; }catch(e){}
 let clientShort = "", posts = {}, month = null, current = null, builtFor = null, uploading = false;
-let photos = [], coverLines = ["", ""], cv = null;
 
 /* ---------- helpers ---------- */
 const pd = s => { const [y,m,d] = s.split("-").map(Number); return new Date(y, m-1, d); };
@@ -312,27 +279,13 @@ function build(force){
   $("#det").innerHTML = `
     <div class="dh"><p class="when">${md(p.date)}（${wd(p.date)}）投稿</p><div class="chk" id="chk"></div></div>
     <p class="meta" id="meta"></p>
-    <div class="card tcard">
-      <div>
-        <p class="lb">タイトル案（表紙のテキスト）</p>
-        <p class="hint">使うものは「案」の札を押すと「採用」になります。文字の欄を押すと、表紙イメージに出ます。</p>
-        <div class="ti" id="ti"></div>
-        <div class="idea">
-          <p class="lb s">別の案があれば書いてください</p>
-          <textarea id="f-idea" data-f="titleIdea" placeholder="例：「◯◯」のほうが伝わりやすいかも"></textarea>
-        </div>
-      </div>
-      <div class="cover" id="cover">
-        <p class="lb" style="margin:0">表紙イメージ</p>
-        <div class="cvbox"><canvas id="cv" width="1080" height="1920" role="img" aria-label="表紙イメージ"></canvas><div class="safe" id="safe" hidden></div></div>
-        <p class="cvst" id="cvst"></p>
-        <label class="cvl">表紙の文字（改行できます）<textarea id="cv-text" rows="3"></textarea></label>
-        <div class="cvl">背景の写真<div class="phs" id="phs"></div></div>
-        <label class="cvl">帯の位置<input type="range" id="cv-y" min="0" max="100" step="1"></label>
-        <label class="cvl">文字の大きさ<input type="range" id="cv-size" min="70" max="130" step="1"></label>
-        <label class="cvl">写真の位置<input type="range" id="cv-px" min="0" max="100" step="1"></label>
-        <label class="cvchk"><input type="checkbox" id="cv-safe">プロフィールの一覧で見える範囲を表示</label>
-        <div class="cvbtn"><button type="button" class="pri" id="cv-save">このデザインを保存</button><button type="button" class="sec" id="cv-dl">画像をダウンロード</button></div>
+    <div class="card">
+      <p class="lb">タイトル案（表紙のテキスト）</p>
+      <p class="hint">使うものは「案」の札を押すと「採用」になります。</p>
+      <div class="ti" id="ti"></div>
+      <div class="idea">
+        <p class="lb s">別の案があれば書いてください</p>
+        <textarea id="f-idea" data-f="titleIdea" placeholder="例：「◯◯」のほうが伝わりやすいかも"></textarea>
       </div>
     </div>
     <div class="two">
@@ -352,7 +305,6 @@ function build(force){
     <div class="dz"><button type="button" id="del">この投稿日を削除</button></div>`;
   document.querySelectorAll("#det .cs").forEach(el => el.textContent = clientShort);
   soft(true);
-  coverInit(p);
 }
 function soft(all){
   const p = posts[current]; if(!p) return;
@@ -372,7 +324,6 @@ function soft(all){
     if(el !== a && !timers[current + el.dataset.f] && !(pending[current] && el.dataset.f in pending[current])) el.value = p[el.dataset.f] || "";
   }
   renderVids(p);
-  coverSoft(p);
 }
 let armedVid = null, armedPost = false;
 function renderVids(p){
@@ -414,177 +365,6 @@ async function upload(id, f){
   }finally{ lab && lab.classList.remove("busy"); }
 }
 
-/* ---------- 表紙イメージ ---------- */
-const CW = 1080, CH = 1920, SERIF = '"Noto Serif JP","Hiragino Mincho ProN","Yu Mincho",serif';
-const NOHEAD = "、。，．・：；？！?!）)」』】ー〜ぁぃぅぇぉっゃゅょゎァィゥェォッャュョヮ々";
-const BREAK_AFTER = "てでとにはをがのへ";
-const photoCache = {};
-let drawSeq = 0, drawTimer = null, cvBusy = false;
-
-function latestCover(){
-  let best = null;
-  for(const p of Object.values(posts)) if(p.cover && p.cover.at && (!best || p.cover.at > best.at)) best = p.cover;
-  return best;
-}
-function titleOf(p, i){ return ((p.titles || [])[i] || "").trim(); }
-function coverInit(p){
-  if(cv && cv.id === current){ coverControls(); coverSoft(p); draw(); return; }
-  const c = p.cover, d = latestCover() || {};
-  let bg = c ? c.bg : (d.bg || (photos[0] && photos[0].id) || "");
-  if(bg && !photos.some(x => x.id === bg)) bg = (photos[0] && photos[0].id) || "";
-  cv = {id: current, fileId: c && c.fileId, dirty: false, src: c ? null : (p.pick ?? 0),
-    text: c ? (c.text || "") : "", bg, y: c ? c.y : (d.y ?? 60), size: c ? c.size : (d.size ?? 100), px: c ? c.px : (d.px ?? 50)};
-  if(!c) cv.text = wrapTitle(titleOf(p, cv.src));
-  coverControls(); coverSoft(p); draw();
-}
-function coverSoft(p){
-  if(!cv || cv.id !== current || !$("#cvst")) return;
-  const c = p.cover;
-  if(!cv.dirty && c && c.fileId !== cv.fileId){ cv = null; coverInit(p); return; }   // ほかの人が保存した
-  const st = $("#cvst");
-  if(cvBusy){ st.className = "cvst"; st.textContent = "保存しています…"; }
-  else if(cv.dirty){ st.className = "cvst dirty"; st.textContent = "まだ保存していません"; }
-  else if(c && c.fileId){ st.className = "cvst"; st.innerHTML = `保存済み ${esc(stamp(c.at))}${c.by ? "　" + esc(c.by) + "さん" : ""}　<a href="https://drive.google.com/file/d/${encodeURIComponent(c.fileId)}/view" target="_blank" rel="noopener">ドライブで開く</a>`; }
-  else { st.className = "cvst"; st.textContent = "タイトル案を押すと、ここに表紙が出ます。"; }
-  document.querySelectorAll("#ti .tirow").forEach((r, i) => r.classList.toggle("cvon", cv.src === i));
-  renderPhotos();
-}
-function coverControls(){
-  if(!$("#cv-text")) return;
-  if(document.activeElement !== $("#cv-text")) $("#cv-text").value = cv.text;
-  $("#cv-y").value = cv.y; $("#cv-size").value = cv.size; $("#cv-px").value = cv.px;
-  renderPhotos();
-}
-function renderPhotos(){
-  const box = $("#phs"); if(!box || !cv) return;
-  const sig = photos.map(x => x.id).join(",") + "|" + cv.bg;
-  if(box.dataset.sig === sig) return; box.dataset.sig = sig;
-  box.innerHTML = `<button type="button" class="ph${cv.bg ? "" : " on"}" data-bg="" aria-pressed="${!cv.bg}">写真<br>なし</button>` +
-    photos.map(x => `<button type="button" class="ph${cv.bg === x.id ? " on" : ""}" data-bg="${esc(x.id)}" aria-pressed="${cv.bg === x.id}" title="${esc(x.name)}"><img src="https://drive.google.com/thumbnail?id=${encodeURIComponent(x.id)}&sz=w200" alt="${esc(x.name)}" loading="lazy" referrerpolicy="no-referrer"></button>`).join("") +
-    `<label class="phadd" id="phadd" title="写真を追加"><input type="file" id="phfile" accept="image/*" multiple>＋</label>` +
-    (cv.bg ? `<button type="button" class="link" id="phrm" style="font-size:12px;color:var(--sub);font-weight:400;text-decoration:underline">この写真を一覧から外す</button>` : "");
-}
-function coverDirty(){ cv.dirty = true; coverSoft(posts[current] || {}); clearTimeout(drawTimer); drawTimer = setTimeout(draw, 60); }
-function coverFromTitle(i){
-  const p = posts[current]; if(!p || !cv) return;
-  const el = $("#f-title-" + i); const t = (el ? el.value : titleOf(p, i)).trim();
-  cv.src = i; cv.text = wrapTitle(t); $("#cv-text").value = cv.text;
-  cv.dirty = !(p.cover && p.cover.text === cv.text) || cv.dirty;
-  coverSoft(p); clearTimeout(drawTimer); drawTimer = setTimeout(draw, 30);
-}
-
-/* タイトルを表紙の幅で改行する（読点のあとと、助詞のあとを優先） */
-function wrapTitle(t){
-  t = (t || "").replace(/\s*\n\s*/g, "").trim(); if(!t) return "";
-  const ctx = document.createElement("canvas").getContext("2d");
-  ctx.font = `600 100px ${SERIF}`;
-  const max = CW - 110, w = s => ctx.measureText(s).width;
-  const segs = t.split(/(?<=[、。！？!?])/);
-  const lines = []; let cur = "";
-  for(const seg of segs){
-    if(w(cur + seg) <= max){ cur += seg; continue; }
-    if(cur){ lines.push(cur); cur = ""; }
-    const cs = [...seg];
-    for(let n = 0; n < cs.length; n++){
-      const ch = cs[n], rest = cs.slice(n).join("");
-      if(w(cur + rest) <= max * 1.2){ cur += rest; break; }   // 少しはみ出すだけなら、文字を小さくして1行に
-      if(w(cur + ch) <= max || !cur || NOHEAD.includes(ch)){ cur += ch; continue; }
-      let k = -1;
-      for(let j = cur.length - 1; j >= Math.ceil(cur.length * 0.45); j--) if(BREAK_AFTER.includes(cur[j])){ k = j + 1; break; }
-      if(k > 0 && k < cur.length){ lines.push(cur.slice(0, k)); cur = cur.slice(k) + ch; }
-      else { lines.push(cur); cur = ch; }
-    }
-  }
-  if(cur) lines.push(cur);
-  return lines.join("\n");
-}
-
-function loadImg(src){ return new Promise((res, rej) => { const im = new Image(); im.onload = () => res(im); im.onerror = rej; im.src = src; }); }
-function getPhoto(id){
-  if(!photoCache[id]) photoCache[id] = apiPost({action: "photo", fileId: id})
-    .then(j => loadImg(`data:${j.type || "image/jpeg"};base64,${j.data}`))
-    .catch(e => { delete photoCache[id]; throw e; });
-  return photoCache[id];
-}
-async function draw(){
-  const c = $("#cv"); if(!c || !cv) return;
-  const seq = ++drawSeq, s = {...cv};
-  const lines = (s.text || "").split("\n").map(x => x.replace(/\s+$/, "")); while(lines.length && !lines[lines.length-1]) lines.pop();
-  let size = Math.round(100 * s.size / 100);
-  try{ await Promise.all([document.fonts.load(`600 ${size}px ${SERIF}`, s.text || "あ"), document.fonts.load(`400 40px ${SERIF}`, coverLines.join("") || "a")]); }catch(e){}
-  let img = null;
-  if(s.bg){ try{ img = await getPhoto(s.bg); }catch(e){ if(seq === drawSeq) toast("写真を読み込めませんでした。", true); } }
-  if(seq !== drawSeq) return;
-  const ctx = c.getContext("2d");
-  ctx.fillStyle = "#f3f2ef"; ctx.fillRect(0, 0, CW, CH);
-  if(img){
-    const r = Math.max(CW / img.width, CH / img.height), w = img.width * r, h = img.height * r;
-    ctx.drawImage(img, (CW - w) * s.px / 100, (CH - h) * s.px / 100, w, h);
-  }
-  // 文字が横からはみ出すときは小さくする
-  ctx.font = `600 ${size}px ${SERIF}`;
-  const widest = Math.max(0, ...lines.map(l => ctx.measureText(l).width));
-  if(widest > CW - 96) { size = Math.floor(size * (CW - 96) / widest); ctx.font = `600 ${size}px ${SERIF}`; }
-  const lh = Math.round(size * 1.38), pad = Math.round(size * 0.55);
-  const bandH = lines.length ? (lines.length - 1) * lh + size + pad * 2 : 0;
-  const lo = 140 + bandH / 2, hi = CH - 140 - bandH / 2;
-  const mid = lo + (hi - lo) * s.y / 100, top = Math.round(mid - bandH / 2);
-  if(lines.length){
-    ctx.fillStyle = "rgba(255,255,255,.76)"; ctx.fillRect(0, top, CW, bandH);
-    ctx.fillStyle = "#4d4d4d"; ctx.textBaseline = "middle"; ctx.textAlign = "left";
-    lines.forEach((l, i) => ctx.fillText(l, 46, top + pad + size / 2 + i * lh));
-  }
-  // 下の2行（帯の下に入らないときは帯の上）
-  const [l1, l2] = coverLines;
-  if(l1 || l2){
-    let y1 = top + bandH + 170;
-    if(y1 + 130 > CH - 60) y1 = top - 220;
-    ctx.fillStyle = "#555"; ctx.strokeStyle = "#555"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
-    ctx.font = `400 46px ${SERIF}`; if(l1) ctx.fillText(l1, CW / 2, y1);
-    if(l1 && l2){ ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(155, y1 + 44); ctx.lineTo(CW - 155, y1 + 44); ctx.stroke(); }
-    ctx.font = `400 40px ${SERIF}`; if(l2) ctx.fillText(l2, CW / 2, y1 + 90);
-  }
-}
-function coverBlob(){ return new Promise(res => $("#cv").toBlob(res, "image/jpeg", 0.92)); }
-async function coverSave(){
-  const id = current, p = posts[id]; if(!p || !cv || cvBusy) return;
-  await draw();
-  cvBusy = true; $("#cv-save").disabled = true; coverSoft(p);
-  try{
-    const data = await toB64(await coverBlob());
-    const j = await apiPost({action: "saveCover", id, date: p.date, data, cover: {text: cv.text, bg: cv.bg, y: cv.y, size: cv.size, px: cv.px}});
-    posts[id] = j.post;
-    if(cv && cv.id === id){ cv.dirty = false; cv.fileId = j.post.cover.fileId; }
-    toast("表紙を保存しました");
-  }catch(e){ toast("表紙を保存できませんでした。もう一度お試しください。", true); }
-  cvBusy = false; if($("#cv-save")) $("#cv-save").disabled = false;
-  if(current === id) coverSoft(posts[id]);
-}
-async function coverDownload(){
-  const p = posts[current]; if(!p) return;
-  await draw();
-  const b = await coverBlob(); const a = document.createElement("a");
-  a.href = URL.createObjectURL(b); a.download = `${p.date}_表紙.jpg`; document.body.appendChild(a); a.click(); a.remove();
-  setTimeout(() => URL.revokeObjectURL(a.href), 4000);
-}
-/* 写真は長い辺2048pxにしてから送る */
-async function photoAdd(f){
-  const lab = $("#phadd"); lab && lab.classList.add("busy"); toast("写真を追加しています…");
-  try{
-    const url = URL.createObjectURL(f); const im = await loadImg(url); URL.revokeObjectURL(url);
-    const r = Math.min(1, 2048 / Math.max(im.naturalWidth, im.naturalHeight));
-    const c = document.createElement("canvas"); c.width = Math.round(im.naturalWidth * r); c.height = Math.round(im.naturalHeight * r);
-    c.getContext("2d").drawImage(im, 0, 0, c.width, c.height);
-    const blob = await new Promise(res => c.toBlob(res, "image/jpeg", 0.88));
-    const j = await apiPost({action: "photoAdd", name: f.name, data: await toB64(blob)});
-    photos = j.photos; photoCache[j.added] = Promise.resolve(c);
-    if(cv){ cv.bg = j.added; coverDirty(); }
-    toast("写真を追加しました");
-  }catch(e){ toast("写真を追加できませんでした。", true); }
-  const l2 = $("#phadd"); l2 && l2.classList.remove("busy");
-}
-let armedPhoto = null;
-
 /* ---------- events ---------- */
 $("#months").addEventListener("click", e => { const b = e.target.closest("[data-m]"); if(!b) return; month = b.dataset.m; current = null; renderAll(true); });
 $("#rows").addEventListener("click", e => { const b = e.target.closest(".row"); if(!b) return;
@@ -595,18 +375,7 @@ $("#det").addEventListener("click", async e => {
   const p = posts[current]; if(!p) return;
   const k = e.target.closest("[data-k]"), pk = e.target.closest("[data-pick]"), rm = e.target.closest("[data-rm]"), rmv = e.target.closest("[data-rmv]");
   if(k){ queue(current, {checks: {[k.dataset.k]: !(p.checks && p.checks[k.dataset.k])}}); }
-  const bg = e.target.closest("[data-bg]");
-  if(bg && cv){ cv.bg = bg.dataset.bg; armedPhoto = null; coverDirty(); return; }
-  if(e.target.id === "phrm" && cv && cv.bg){
-    if(armedPhoto !== cv.bg){ armedPhoto = cv.bg; e.target.textContent = "もう一度押すと外します（写真はゴミ箱へ）"; e.target.style.color = "var(--warn)"; return; }
-    const fid = cv.bg; armedPhoto = null;
-    try{ const j = await apiPost({action: "photoRemove", fileId: fid}); photos = j.photos; delete photoCache[fid];
-      cv.bg = (photos[0] && photos[0].id) || ""; coverDirty(); toast("写真を外しました"); }
-    catch(err){ toast("外せませんでした。", true); }
-    return; }
-  if(e.target.id === "cv-save"){ coverSave(); return; }
-  if(e.target.id === "cv-dl"){ coverDownload(); return; }
-  if(pk){ const i = +pk.dataset.pick; queue(current, {pick: p.pick === i ? null : i}); coverFromTitle(i); }
+  if(pk){ const i = +pk.dataset.pick; queue(current, {pick: p.pick === i ? null : i}); }
   if(rm){ const i = +rm.dataset.rm; const ts = [...(p.titles || [])]; ts.splice(i,1);
     let pick = p.pick; if(pick === i) pick = null; else if(pick != null && pick > i) pick--; queue(current, {titles: ts, pick}); build(true); }
   if(e.target.id === "addTitle"){ queue(current, {titles: [...(p.titles || [""]), ""]}); build(true);
@@ -627,15 +396,9 @@ $("#det").addEventListener("input", e => {
   const id = current, el = e.target;
   if(el.dataset.f){ const f = el.dataset.f, v = el.value; later(id + f, () => queue(id, {[f]: v})); }
   if(el.dataset.ti !== undefined){
-    if(cv && cv.src === +el.dataset.ti) coverFromTitle(+el.dataset.ti);
     later(id + "titles", () => queue(id, {titles: [...document.querySelectorAll("#ti [data-ti]")].map(x => x.value)})); }
-  if(el.id === "cv-text"){ cv.text = el.value; cv.src = null; coverDirty(); }
-  if(el.id === "cv-y" || el.id === "cv-size" || el.id === "cv-px"){ cv[el.id.slice(3)] = +el.value; coverDirty(); }
 });
-$("#det").addEventListener("focusin", e => { const el = e.target; if(el.dataset && el.dataset.ti !== undefined) coverFromTitle(+el.dataset.ti); });
 $("#det").addEventListener("change", async e => {
-  if(e.target.id === "cv-safe"){ $("#safe").hidden = !e.target.checked; return; }
-  if(e.target.id === "phfile"){ const fs = [...e.target.files]; e.target.value = ""; for(const f of fs) await photoAdd(f); return; }
   if(e.target.id !== "file") return;
   const id = current, files = [...e.target.files]; e.target.value = "";
   uploading = true;
@@ -661,7 +424,6 @@ async function load(first){
     posts = j.posts || {};
     const n = $("#notice"); n.textContent = j.notice || ""; n.hidden = !j.notice;
     $("#client").textContent = j.client || ""; clientShort = j.clientShort ? j.clientShort + "の" : "";
-    photos = j.photos || []; coverLines = j.coverLines || ["", ""];
     renderAll(first);
     return true;
   }catch(e){
