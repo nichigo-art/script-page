@@ -124,11 +124,56 @@ textarea{width:100%;border:1px solid var(--line);border-radius:6px;background:va
 .dz{display:flex;justify-content:flex-end}
 .dz button{border:0;background:none;color:var(--sub);font-size:12px;text-decoration:underline}
 .dz button.armed{color:var(--warn);font-weight:700}
+/* カレンダー */
+.views{display:flex;gap:4px;padding-top:20px}
+.views button{border:1px solid var(--line);background:var(--card);border-radius:8px;padding:7px 18px;font-weight:700;color:var(--sub)}
+.views button.on{background:var(--teal);border-color:var(--teal);color:var(--onteal)}
+.calv{padding-block:20px 48px}
+.next{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:20px}
+.next div{background:var(--card);border:1px solid var(--line);border-left:5px solid var(--c);border-radius:8px;padding:10px 16px}
+.next small{display:block;font-size:12px;font-weight:700;color:var(--c)}
+.next b{font-size:18px;font-variant-numeric:tabular-nums}
+.next span{display:block;font-size:12px;color:var(--sub)}
+.calh{display:flex;justify-content:space-between;align-items:center;gap:10px 20px;flex-wrap:wrap;margin-bottom:10px}
+.calh h2{font-family:var(--serif);font-size:22px;margin:0;display:flex;align-items:center;gap:10px}
+.calh h2 button{border:1px solid var(--line);background:var(--card);border-radius:6px;width:36px;height:36px;line-height:1}
+.calh h2 button:disabled{opacity:.3;cursor:default}
+.key{display:flex;gap:6px 14px;flex-wrap:wrap;font-size:12px;color:var(--sub)}
+.key i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;background:var(--c);vertical-align:-1px}
+.k-due{--c:#b4532f}.k-edit{--c:#8a8f94}.k-send{--c:#7b5ea7}.k-reply{--c:#a87400}.k-post{--c:#2f6466}.k-off{--c:#c9c4bd}
+@media (prefers-color-scheme: dark){.k-due{--c:#ec9573}.k-edit{--c:#98a3a5}.k-send{--c:#bda3e2}.k-reply{--c:#e0b04a}.k-post{--c:#7fb5b1}}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--line);gap:1px}
+.cal .w{background:var(--sand);text-align:center;font-size:12px;font-weight:700;color:var(--sub);padding:4px}
+.cal .day{background:var(--card);min-height:112px;padding:6px;display:flex;flex-direction:column;gap:4px;min-width:0}
+.cal .day.out{background:var(--bg)}
+.cal .day.out .n{opacity:.5}
+.cal .n{font-size:13px;font-weight:700;line-height:24px;min-width:24px;align-self:flex-start;text-align:center;font-variant-numeric:tabular-nums}
+.cal .n .wdm{display:none}
+.cal .today .n{background:var(--ink);color:var(--bg);border-radius:12px;padding:0 4px}
+.ev{display:block;width:100%;text-align:left;border:0;border-left:4px solid var(--c);border-radius:4px;background:var(--sand);padding:3px 6px;font-size:12px;line-height:1.4;font-weight:700;color:var(--ink);overflow-wrap:anywhere}
+.ev small{display:block;font-size:11px;font-weight:500;color:var(--sub)}
+.ev.k-post{background:var(--c);color:var(--onteal)}
+.ev.k-post small{color:var(--onteal)}
+.ev.k-due{box-shadow:inset 0 0 0 1px var(--c);color:var(--c)}
+.ev.k-off{font-weight:500;color:var(--sub)}
+.ev.k-edit{background:none;font-weight:500;color:var(--sub)}
+.sched{display:flex;gap:6px 20px;flex-wrap:wrap;background:var(--sand);border-radius:8px;padding:10px 16px;font-size:14px;margin:0}
+.sched b{color:var(--c)}
 .empty-state{background:var(--card);border:1px dashed var(--line);border-radius:10px;padding:40px 24px;text-align:center;color:var(--sub)}
 .toast{position:fixed;right:max(16px,env(safe-area-inset-right,0px));bottom:calc(16px + env(safe-area-inset-bottom,0px));background:var(--ink);color:var(--bg);font-size:13px;border-radius:6px;padding:8px 14px;opacity:0;transform:translateY(6px);transition:.2s;pointer-events:none;max-width:calc(100% - 32px)}
 .toast.show{opacity:1;transform:none}
 .toast.err{background:var(--warn);color:#fff}
 
+@media (max-width:720px){
+  .next{grid-template-columns:minmax(0,1fr);gap:8px}
+  .cal{grid-template-columns:minmax(0,1fr)}
+  .cal .w,.cal .day.none,.cal .day.out{display:none}
+  .cal .day{min-height:0;display:grid;grid-template-columns:64px minmax(0,1fr);gap:0 10px;padding:10px 10px 6px}
+  .cal .n{grid-row:1 / span 6;align-self:start}
+  .cal .n .wdm{display:inline}
+  .ev{grid-column:2;font-size:14px;padding:6px 10px;margin-bottom:4px}
+  .ev small{font-size:12px}
+}
 @media (max-width:860px){
   main{grid-template-columns:minmax(0,1fr);padding-block:16px 40px}
   .list{position:static}
@@ -167,7 +212,9 @@ textarea{width:100%;border:1px solid var(--line);border-radius:6px;background:va
   </header>
 
   <div class="wrap">
-    <main>
+    <div class="views" id="views"><button type="button" data-v="cal">カレンダー</button><button type="button" data-v="script">台本</button></div>
+    <section class="calv" id="calv"></section>
+    <main id="scriptv" hidden>
       <nav class="list" aria-label="投稿の一覧">
         <h2 id="listTitle">1ヶ月の一覧</h2>
         <div id="rows"></div>
@@ -243,6 +290,77 @@ async function flush(id){
 function later(key, fn){ clearTimeout(timers[key]); timers[key] = setTimeout(() => { delete timers[key]; fn(); }, 800); }
 const dirty = () => Object.keys(pending).length || Object.keys(timers).length || Object.values(busy).some(Boolean) || uploading;
 
+/* ---------- スケジュール ---------- */
+// 通常：投稿の前々週の金曜20時に締切 → 前週の土曜12時に完成動画を送付 → 日曜12時までに返信
+// 開始時と年末年始だけ、まとめて受け取る3本ごとに決めておく
+const BATCHES = [
+  {dates:["2026-12-14","2026-12-16","2026-12-18"], due:["2026-12-08","20:00"], send:["2026-12-12","12:00"], reply:["2026-12-13","12:00"]},
+  {dates:["2026-12-21","2026-12-23","2026-12-25"], due:["2026-12-14","20:00"], send:["2026-12-19","12:00"], reply:["2026-12-20","12:00"]},
+  {dates:["2026-12-28","2027-01-04","2027-01-06"], due:["2026-12-21","20:00"], send:["2026-12-26","12:00"], reply:["2026-12-27","12:00"]},
+  {dates:["2027-01-08","2027-01-11","2027-01-13"], due:["2027-01-04","20:00"], send:["2027-01-06",""],      reply:["2027-01-07","12:00"]}
+];
+const START = "2026-12-14";                         // これより前の投稿（12/7）は本数に含まない
+const REST = {"2026-12-29":"年末年始","2026-12-30":"年末年始","2026-12-31":"年末年始","2027-01-01":"年末年始","2027-01-02":"年末年始","2027-01-03":"年末年始","2027-01-15":"調整日"};
+const iso = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+const plus = (s,n) => { const d = pd(s); d.setDate(d.getDate()+n); return iso(d); };
+const batchOf = date => BATCHES.find(b => b.dates.includes(date));
+const groupOf = date => { const b = batchOf(date); return b ? b.dates[0] : plus(date, -((pd(date).getDay()+6)%7)); };
+function planOf(date){ if(date < START) return null; const g = groupOf(date);
+  return batchOf(date) || {due:[plus(g,-10),"20:00"], send:[plus(g,-2),"12:00"], reply:[plus(g,-1),"12:00"]}; }
+// 14日〜翌月13日を1ヶ月として、その中で何本目か
+const periodOf = date => { const d = pd(date); return pd(date).getDate() >= 14 ? iso(new Date(d.getFullYear(), d.getMonth(), 14)) : iso(new Date(d.getFullYear(), d.getMonth()-1, 14)); };
+const numOf = p => p.date < START ? "本数に含まない1本" : (list().filter(x => x.date >= START && periodOf(x.date) === periodOf(p.date)).findIndex(x => x.id === p.id) + 1) + "本目";
+const postTime = date => [1,3,5].includes(pd(date).getDay()) ? "8:00" : "";
+const TYPES = [["due","動画の締切"],["edit","編集"],["send","完成動画をお送り"],["reply","確認の返信期限"],["post","投稿"],["off","投稿お休み"]];
+function events(){
+  const gs = {}, out = [];
+  list().forEach(p => { (gs[groupOf(p.date)] = gs[groupOf(p.date)] || []).push(p);
+    out.push({k:"post", date:p.date, time:postTime(p.date), id:p.id, title:(p.titles || [])[p.pick ?? 0] || "", num:numOf(p), n:1}); });
+  Object.entries(REST).forEach(([date,title]) => out.push({k:"off", date, title}));
+  const box = {};                                  // 同じ日時の同じ予定は1つにまとめる
+  Object.values(gs).forEach(ps => {
+    const pl = planOf(ps[0].date); if(!pl) return;
+    const add = (k,date,time) => { const key = [k,date,time].join("|"); (box[key] = box[key] || {k, date, time, id:ps[0].id, ps:[]}).ps.push(...ps); };
+    ["due","send","reply"].forEach(k => add(k, pl[k][0], pl[k][1]));
+    let days = []; for(let d = plus(pl.due[0],1); d < pl.send[0]; d = plus(d,1)) days.push(d);
+    days.filter(d => ![0,6].includes(pd(d).getDay()) && !REST[d]).forEach(d => add("edit", d, ""));
+  });
+  Object.values(box).forEach(({ps, ...e}) => out.push({...e, n:ps.length, of:[...new Set(ps.map(p => md(p.date)))].join("・") + "分"}));
+  const o = TYPES.map(t => t[0]);
+  return out.sort((a,b) => a.date.localeCompare(b.date) || o.indexOf(a.k)-o.indexOf(b.k));
+}
+let view = "cal";
+function renderView(){
+  $("#calv").hidden = view !== "cal"; $("#scriptv").hidden = view !== "script"; $("#months").hidden = view !== "script";
+  document.querySelectorAll("#views button").forEach(b => { b.classList.toggle("on", b.dataset.v === view); b.setAttribute("aria-pressed", b.dataset.v === view); });
+}
+function renderCal(){
+  const box = $("#calv");
+  if(!month){ box.innerHTML = `<div class="empty-state">まだ投稿日がありません。「台本」から投稿日を追加してください。</div>`; return; }
+  const ev = events(), today = iso(new Date()), name = Object.fromEntries(TYPES);
+  const ms = [...new Set(list().map(p => p.date.slice(0,7)))], mi = ms.indexOf(month);
+  const next = ["due","reply","post"].map(k => { const e = ev.find(x => x.k === k && x.date >= today);
+    return e ? `<div class="k-${k}"><small>次の${name[k]}</small><b>${md(e.date)}（${wd(e.date)}）${e.time}</b><span>${k==="post" ? esc(`${e.num}　${e.title || "タイトル未定"}`) : `${e.of}　${e.n}本`}</span></div>` : ""; }).join("");
+  const first = month + "-01", lead = pd(first).getDay(), start = plus(first, -lead);
+  const last = new Date(+month.slice(0,4), +month.slice(5,7), 0).getDate(), cells = Math.ceil((lead+last)/7)*7;
+  let h = WD.map(w => `<div class="w">${w}</div>`).join("");
+  for(let i=0;i<cells;i++){ const d = plus(start,i), es = ev.filter(e => e.date === d);
+    h += `<div class="day${d.slice(0,7)!==month?" out":""}${d===today?" today":""}${es.length?"":" none"}"><span class="n">${d.slice(0,7)!==month ? md(d) : pd(d).getDate()}<span class="wdm">日（${wd(d)}）</span></span>` +
+      es.map(e => e.k === "off" ? `<div class="ev k-off">投稿お休み<small>${esc(e.title)}</small></div>` : `<button type="button" class="ev k-${e.k}" data-open="${esc(e.id)}">${name[e.k]}${e.time ? " " + e.time : ""}<small>${e.k==="post" ? esc(`${e.num}　${e.title || "タイトル未定"}`) : `${e.of}${e.k==="due" ? ` ${e.n}本${e.n>1 ? "まとめて" : ""}` : ""}`}</small></button>`).join("") + `</div>`; }
+  const html = `<div class="next">${next}</div>
+    <div class="calh"><h2><button type="button" data-mv="-1" aria-label="前の月" ${mi<=0?"disabled":""}>‹</button>${month.slice(0,4)}年${ml(month)}<button type="button" data-mv="1" aria-label="次の月" ${mi>=ms.length-1?"disabled":""}>›</button></h2>
+    <div class="key">${TYPES.map(([k,l]) => `<span class="k-${k}"><i></i>${l}</span>`).join("")}</div></div>
+    <div class="cal">${h}</div><p class="hint" style="margin:10px 0 0">予定を押すと、その投稿の台本が開きます。返信期限までにご返信がない場合は、そのまま投稿します。</p>`;
+  if(box.__html !== html){ box.innerHTML = html; box.__html = html; }
+}
+$("#views").addEventListener("click", e => { const b = e.target.closest("[data-v]"); if(b){ view = b.dataset.v; renderView(); } });
+$("#calv").addEventListener("click", e => {
+  const m = e.target.closest("[data-mv]"), o = e.target.closest("[data-open]");
+  if(m){ const ms = [...new Set(list().map(p => p.date.slice(0,7)))]; month = ms[ms.indexOf(month) + +m.dataset.mv] || month; current = null; renderAll(true); }
+  if(o){ view = "script"; current = o.dataset.open; month = posts[current].date.slice(0,7); armedPost = false; armedVid = null; renderAll(true); window.scrollTo(0,0);
+    if(window.innerWidth <= 860) $("#det").scrollIntoView(); }
+});
+
 /* ---------- header / list ---------- */
 function renderMonths(){
   const ms = [...new Set(list().map(p => p.date.slice(0,7)))];
@@ -277,8 +395,9 @@ function build(force){
   if(builtFor === current && !force){ soft(false); return; }
   builtFor = current;
   $("#det").innerHTML = `
-    <div class="dh"><p class="when">${md(p.date)}（${wd(p.date)}）投稿</p><div class="chk" id="chk"></div></div>
+    <div class="dh"><p class="when">${md(p.date)}（${wd(p.date)}）${postTime(p.date)} 投稿</p><div class="chk" id="chk"></div></div>
     <p class="meta" id="meta"></p>
+    ${planOf(p.date) ? `<p class="sched">${TYPES.filter(([k]) => ["due","send","reply"].includes(k)).map(([k,l]) => { const [d,t] = planOf(p.date)[k]; return `<span class="k-${k}"><b>${l}</b>　${md(d)}（${wd(d)}）${t}</span>`; }).join("")}</p>` : `<p class="sched">お預かり済みの1本です（月12本の本数には含みません）</p>`}
     <div class="card">
       <p class="lb">タイトル案（表紙のテキスト）</p>
       <p class="hint">使うものは「案」の札を押すと「採用」になります。</p>
@@ -412,7 +531,7 @@ $("#addForm").addEventListener("submit", async e => {
 });
 window.addEventListener("beforeunload", e => { if(dirty()){ e.preventDefault(); e.returnValue = ""; } });
 
-function renderAll(force){ renderMonths(); renderProg(); renderRows(); build(force); }
+function renderAll(force){ renderMonths(); renderProg(); renderRows(); build(force); renderCal(); renderView(); }
 
 /* ---------- 合言葉・読み込み ---------- */
 function lock(msg){ $("#app").hidden = true; $("#gate").hidden = false; $("#g-err").textContent = msg || ""; $("#g-name").value = me; }
