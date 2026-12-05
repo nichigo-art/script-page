@@ -479,7 +479,12 @@ async function upload(id, f){
     show("アップロードしました。ドライブでの準備に数分かかることがあります。", null);
     toast("動画を保存しました");
   }catch(e){
-    show("アップロードできませんでした。通信のよい場所で、もう一度お試しください。", null);
+    const code = String(e && e.message || e);
+    const why = code === "not_found" ? "この投稿日が見つかりません。ページを読み込み直してから、もう一度お試しください。"
+      : /^drive_/.test(code) ? "ドライブの動画フォルダに保存できませんでした。フォルダの権限を確認してください。"
+      : /fetch|network|load failed/i.test(code) ? "通信が切れました。通信のよい場所で、もう一度お試しください。"
+      : "アップロードできませんでした。もう一度お試しください。";
+    show(`${why}（理由：${code}）`, null);
     toast("動画を保存できませんでした。", true);
   }finally{ lab && lab.classList.remove("busy"); }
 }
