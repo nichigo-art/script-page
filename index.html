@@ -311,7 +311,7 @@ function planOf(date){ if(date < START) return null; const g = groupOf(date);
 const periodOf = date => { const d = pd(date); return pd(date).getDate() >= 14 ? iso(new Date(d.getFullYear(), d.getMonth(), 14)) : iso(new Date(d.getFullYear(), d.getMonth()-1, 14)); };
 const numOf = p => p.date < START ? "本数に含まない1本" : (list().filter(x => x.date >= START && periodOf(x.date) === periodOf(p.date)).findIndex(x => x.id === p.id) + 1) + "本目";
 const postTime = date => [1,3,5].includes(pd(date).getDay()) ? "8:00" : "";
-const TYPES = [["due","動画の締切"],["edit","編集"],["send","完成動画をお送り"],["reply","確認の返信期限"],["post","投稿"],["off","投稿お休み"]];
+const TYPES = [["due","動画の締切"],["send","完成動画をお送り"],["reply","確認の返信期限"],["post","投稿"],["off","投稿お休み"]];
 function events(){
   const gs = {}, out = [];
   list().forEach(p => { (gs[groupOf(p.date)] = gs[groupOf(p.date)] || []).push(p);
@@ -322,8 +322,6 @@ function events(){
     const pl = planOf(ps[0].date); if(!pl) return;
     const add = (k,date,time) => { const key = [k,date,time].join("|"); (box[key] = box[key] || {k, date, time, id:ps[0].id, ps:[]}).ps.push(...ps); };
     ["due","send","reply"].forEach(k => add(k, pl[k][0], pl[k][1]));
-    let days = []; for(let d = plus(pl.due[0],1); d < pl.send[0]; d = plus(d,1)) days.push(d);
-    days.filter(d => ![0,6].includes(pd(d).getDay()) && !REST[d]).forEach(d => add("edit", d, ""));
   });
   Object.values(box).forEach(({ps, ...e}) => out.push({...e, n:ps.length, of:[...new Set(ps.map(p => md(p.date)))].join("・") + "分"}));
   const o = TYPES.map(t => t[0]);
